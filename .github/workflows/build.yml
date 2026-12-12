@@ -1,50 +1,46 @@
 
-name: Build Mrs Gerami APK
+name: Build Android APK
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Setup Android
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
 
-      - name: Install SDK
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Extract Project
+      - name: Extract project ZIP
         run: |
           unzip -o MrsGeramiCalculator-Android-Project.zip -d extracted
 
       - name: Build APK
+        working-directory: extracted/MrsGeramiCalculator
         run: |
-          cd extracted/MrsGeramiCalculator
-          gradle assembleDebug
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mrs-Gerami-APK
+          name: MrsGeramiCalculator-APK
           path: extracted/MrsGeramiCalculator/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
