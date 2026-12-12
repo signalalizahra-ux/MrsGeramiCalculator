@@ -1,3 +1,4 @@
+
 name: Build Mrs Gerami APK
 
 on:
@@ -24,11 +25,20 @@ jobs:
 
       - name: Setup Android
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract Project
+        run: |
+          unzip -o MrsGeramiCalculator-Android-Project.zip -d extracted
 
       - name: Build APK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-          unzip -o MrsGeramiCalculator-Android-Project.zip -d extracted
           cd extracted/MrsGeramiCalculator
           gradle assembleDebug
 
@@ -36,4 +46,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Mrs-Gerami-APK
-          path: extracted/MrsGeramiCalculator/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/MrsGeramiCalculator/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
